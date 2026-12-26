@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0a3b2d">
+<meta name="description" content="野果视频防迷路发布页：收藏本页，实时测速，永远找到最新地址。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="防迷路">
+<title>野果视频 · 防迷路发布页</title>
+<link rel="icon" href="./assets/favicon.ico" sizes="any">
+<style>
+/* ============================================================
+   野果视频 · 防迷路发布页
+   单文件静态页 / 无外部请求（除了测速探测当前配置的线路）
+   部署前只需要改下面 <script> 顶部的 CONFIG。
+   ============================================================ */
+:root{
+  --bg:#f2eee2;
+  --bg-soft:#f8f4e9;
+  --paper:#fffdf6;
+  --ink:#133b2e;
+  --ink-2:#3d5d50;
+  --muted:#5f7267;
+  --line:#d6dccf;
+  --forest:#0e4f3d;
+  --forest-deep:#0a3a2d;
+  --forest-soft:#e4efe7;
+  --orange:#dd653e;
+  --gold:#d79a42;
+  --gold-soft:#f6e8cd;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(20,34,27,.05),0 18px 38px -30px rgba(20,34,27,.23);
+  --sans:"MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+  margin:0;min-width:320px;overflow-x:hidden;background:var(--bg);color:var(--ink);
+  font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit}
+a{color:inherit}
+b,strong{font-weight:600}
+svg{display:block}
+::selection{background:#f0c883;color:var(--ink)}
+:focus-visible{outline:3px solid #e1814e;outline-offset:3px;border-radius:5px}
+.wrap{width:min(1120px,calc(100% - 48px));margin:0 auto}
+.skip{position:fixed;top:-100px;left:12px;z-index:99;padding:9px 14px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---------- 顶部收藏提示 ---------- */
+.tipbar{position:relative;z-index:6;background:var(--forest-deep);color:#f9f0dc;font-size:14px}
+.tipbar::after{content:"";display:block;height:1px;background:rgba(247,233,202,.2)}
+.tipbar-in{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:46px;padding:8px 0;text-align:center}
+.tipbar .pin{flex:none;color:#f0b65b}
+.tipbar b{color:#fff9ea;font-weight:600}
+.tipbar .muted{color:#b9d2c1}
+.keys{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px!important}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 5px;border:1px solid rgba(255,244,213,.36);border-bottom-color:rgba(255,244,213,.6);border-radius:5px;background:rgba(255,255,255,.08);font:600 12px/1 var(--mono);color:#fff2d4}
+.tip-copy{appearance:none;border:1px solid rgba(245,220,163,.34);border-radius:8px;background:transparent;color:#f4d596;padding:6px 12px;font-size:14px;font-weight:500;line-height:1.4;cursor:pointer;transition:background .16s ease,color .16s ease}
+.tip-copy:hover{background:rgba(255,255,255,.1)}
+.hint-mobile{display:none}
+
+/* ---------- 导航 ---------- */
+.sitehead{position:relative;z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+.brand-logo{display:block;flex:none;width:auto;height:46px;object-fit:contain}
+.brand-sub{padding-left:11px;border-left:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:400;line-height:1.5;white-space:nowrap}
+.nav-right{display:flex;align-items:center;gap:8px}
+.navlink{padding:8px 10px;border-radius:9px;color:var(--ink-2);font-size:14px;font-weight:500;line-height:1.5;text-decoration:none}
+.navlink:hover{background:rgba(13,75,57,.06)}
+
+/* ---------- 按钮 ---------- */
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 21px;border:1px solid transparent;border-radius:10px;font:500 14px/1.4 var(--sans);text-align:center;text-decoration:none;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.btn.primary{background:var(--forest);color:#fff7e6}
+.btn.primary:hover{background:#0a5b45}
+.btn.ghost{border-color:var(--line);background:transparent;color:var(--ink);font-size:14px;padding:0 16px}
+.btn.ghost:hover{border-color:#afc0b4;background:rgba(255,255,255,.5)}
+.btn.small{min-height:38px;padding:0 15px;font-size:14px}
+.btn .arrow{transition:transform .16s ease}
+.btn:hover .arrow{transform:translateX(3px)}
+.linkbtn{appearance:none;border:0;background:none;padding:6px 3px;cursor:pointer;font-size:14px;font-weight:500;line-height:1.5;color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- 首屏 ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.76fr);align-items:center;gap:64px;padding:60px 0 72px}
+.eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 18px;color:var(--forest);font-size:12px;font-weight:500;letter-spacing:0;line-height:1.45}
+.eyebrow::before{content:"";display:block;flex:none;width:24px;height:2px;border-radius:2px;background:var(--orange)}
+.hero h1{margin:0 0 22px;font-size:64px;font-weight:700;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+.hero h1 .h1-line{white-space:nowrap}
+.hero h1 em{font-style:normal;color:var(--orange);white-space:nowrap}
+.lede{max-width:34em;margin:0 0 28px;color:var(--ink-2);font-size:16px;line-height:1.6}
+.hero-cta{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin:28px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px;line-height:1.5}
+.trust li{display:flex;align-items:center;gap:7px}
+.trust li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange);flex:none}
+
+/* 回家通行证 */
+.pass{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 78px;grid-template-rows:auto 1fr;min-height:384px;overflow:hidden;border:1px solid rgba(247,236,207,.18);border-radius:20px;background:var(--forest);color:#f8f0db;box-shadow:0 24px 46px -34px rgba(16,30,23,.38)}
+.pass-head{grid-column:1/-1;position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px;padding:20px 22px 0;color:#c2daca;font-size:12px;font-weight:400;line-height:1.45}
+.pass-main{position:relative;z-index:1;min-width:0;padding:25px 22px 28px}
+.pass-brand{display:flex;align-items:center;gap:8px;color:#f0dba9;font-size:16px;font-weight:600;line-height:1.4}
+.mini-mark{width:27px;height:27px;flex:none;display:block;border-radius:7px;overflow:hidden;background:#f5e5b9;object-fit:contain}
+.pass-big{margin:22px 0 18px;color:#fff8e6;font-size:32px;font-weight:700;line-height:1.25}
+.pass-big em{font-style:normal;color:#f3b761}
+.pass-route{display:flex;align-items:center;gap:8px;color:#c1dbc9;font-size:14px;line-height:1.4}
+.pass-route .node{width:8px;height:8px;flex:none;border:2px solid #f2b85f;border-radius:50%;background:var(--forest)}
+.pass-route .line{flex:1;height:1px;background:repeating-linear-gradient(90deg,rgba(244,222,174,.58) 0 7px,transparent 7px 12px)}
+.pass-note{margin:22px 0 0;color:#a9c9b8;font-size:14px;line-height:1.5}
+.pass-stub{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px 5px;border-left:1px dashed rgba(246,231,197,.32);background:rgba(0,0,0,.09);color:#ecd39c;text-align:center}
+.pass-stub svg{width:18px;height:18px}
+.pass-stub b{font-size:14px;font-weight:500;line-height:1.5}
+.pass-stub small{color:#a9c6b3;font-size:12px;line-height:1.45}
+
+/* ---------- 线路测速 ---------- */
+.routes{padding:8px 0 42px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:24px;margin-bottom:20px}
+.sec-head .eyebrow{margin-bottom:12px}
+.sec-head h2{margin:0;font-size:28px;font-weight:600;line-height:1.32;text-wrap:balance}
+.auto-settings{display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px;line-height:1.5}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .track{position:relative;display:block;flex:none;width:34px;height:20px;border-radius:99px;background:#bcc9be;transition:background .18s ease}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .18s ease}
+.switch input:checked + .track{background:var(--forest)}
+.switch input:checked + .track::after{transform:translateX(14px)}
+.switch input:focus-visible + .track{outline:3px solid #e1814e;outline-offset:3px}
+.route-list{display:flex;flex-direction:column;gap:10px}
+.route{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) 152px 86px;align-items:center;gap:16px;min-height:86px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--paper);transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.route:hover{border-color:#b8c8bb;box-shadow:var(--shadow)}
+.route.best{border-color:#d2b17a;background:#fbf5e7}
+.route-rank{color:#7f9285;font:500 12px/1.4 var(--mono)}
+.route-info{min-width:0}
+.route-name{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 3px;font-size:18px;font-weight:600;line-height:1.4}
+.route-host{margin:0;overflow:hidden;color:var(--muted);font:14px/1.5 var(--mono);text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:6px;background:var(--gold-soft);color:#79521a;font-size:12px;font-weight:500;line-height:1.45;white-space:nowrap}
+.route-latency{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--ink-2);white-space:nowrap}
+.route-latency .latency-state{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:14px}
+.latency-dot{display:block;width:8px;height:8px;flex:none;border-radius:50%;background:#aeb9b1}
+.route[data-state=ok] .latency-dot{background:#17a37a;box-shadow:0 0 0 3px rgba(23,163,122,.12)}
+.route[data-state=fail] .latency-dot{background:#c9694a}
+.route-latency .ms{font-size:22px;font-weight:600;line-height:1.2;letter-spacing:0;font-variant-numeric:tabular-nums}
+.route-latency .latency-note{color:var(--muted);font-size:14px;line-height:1.5}
+.spinner{width:14px;height:14px;flex:none;border:2px solid #d2dcd4;border-top-color:var(--forest);border-radius:50%;animation:spin .85s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.route-go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid transparent;border-radius:10px;background:var(--forest);color:#fff9eb;font-size:14px;font-weight:500;line-height:1.4;text-decoration:none;white-space:nowrap;transition:background .16s ease}
+.route-go::after{content:"→";font-size:16px;line-height:1}
+.route-go:hover{background:#095e47}
+.route.is-down{background:rgba(255,253,246,.48)}
+.route.is-down .route-go{border-color:var(--line);background:transparent;color:var(--ink-2)}
+.route.is-down .route-go::after{content:""}
+.route.is-down .route-name{color:var(--ink-2)}
+.autobar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;overflow:hidden;margin-top:14px;padding:14px 17px 16px;border-radius:14px;background:var(--forest-deep);color:#f8f0dc}
+.autobar[hidden]{display:none}
+.autobar p{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;margin:0;font-size:14px;line-height:1.5}
+.autobar .pulse{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#f1b351;box-shadow:0 0 0 0 rgba(241,179,81,.45);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(241,179,81,0)}100%{box-shadow:0 0 0 0 rgba(241,179,81,0)}}
+.autobar b{color:#f5c16c;font-weight:600}
+.autobar .cancel{flex:none;appearance:none;border:0;background:transparent;padding:6px 3px;color:#f1c57d;font-size:14px;font-weight:500;line-height:1.4;cursor:pointer;white-space:nowrap}
+.autobar .cancel:hover{color:#fff0cf}
+.autobar .bar{position:absolute;right:0;bottom:0;left:0;height:2px;background:rgba(255,255,255,.12)}
+.autobar .bar i{display:block;width:100%;height:100%;background:#f1b351}
+.fine{margin:12px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
+
+/* ---------- 备用触达 ---------- */
+.rescue{padding:12px 0 52px}
+.rescue-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.channel{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:14px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--paper);transition:border-color .16s ease,box-shadow .16s ease}
+.channel:hover{border-color:#b9c9bc;box-shadow:var(--shadow)}
+.channel-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--forest-soft);color:var(--forest)}
+.channel-icon svg{width:23px;height:23px}
+.channel-email .channel-icon{background:var(--gold-soft);color:#8c5f20}
+.channel-kicker{display:block;margin-bottom:4px;color:var(--ink-2);font-size:12px;font-weight:500;line-height:1.45}
+.channel-email .channel-kicker{color:#926320}
+.channel h3{margin:0 0 3px;font-size:20px;font-weight:600;line-height:1.4}
+.channel p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.channel-actions{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.channel-go{display:inline-flex;align-items:center;gap:4px;color:var(--forest);font-size:14px;font-weight:500;line-height:1.5;text-decoration:none;white-space:nowrap}
+.channel-email .channel-go{color:#8c5f20}
+.channel-go:hover{text-decoration:underline;text-underline-offset:3px}
+.inline-copy{appearance:none;border:0;background:none;padding:2px 0;color:var(--muted);font-size:12px;line-height:1.5;text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
+.inline-copy:hover{color:var(--ink)}
+
+/* ---------- 安装到桌面 ---------- */
+.install{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:26px;overflow:hidden;margin-bottom:28px;padding:29px 31px;border-radius:20px;background:var(--forest);color:#f9f1dc}
+.install > *{position:relative;z-index:1}
+.install .eyebrow{margin-bottom:10px;color:#f0c27b}
+.install .eyebrow::before{background:#f0c27b}
+.install h2{margin:0 0 8px;font-size:28px;font-weight:600;line-height:1.32}
+.install p{max-width:39em;margin:0;color:#c4d8c9;font-size:16px;line-height:1.6}
+.install .steps{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.install .steps span{padding:5px 10px;border:1px solid rgba(244,228,191,.23);border-radius:6px;color:#e8d7b2;font-size:12px;line-height:1.45}
+.install .btn{background:#f3d28e;color:#1b4032;box-shadow:none;white-space:nowrap}
+.install .btn:hover{background:#f9dda2}
+.sitefoot{padding:19px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5}
+.foot-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px}
+
+/* ---------- 反馈层 ---------- */
+.toast{position:fixed;left:50%;bottom:26px;z-index:80;max-width:calc(100% - 32px);padding:11px 18px;border-radius:10px;background:var(--ink);color:#fff8e8;font-size:14px;text-align:center;box-shadow:0 16px 32px -16px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .18s ease,transform .18s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{width:min(430px,calc(100% - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 40px 80px -20px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(8,35,25,.55);backdrop-filter:blur(4px)}
+.dialog-in{position:relative;padding:25px 25px 22px}
+.dialog-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+.dialog-x:hover{background:var(--forest-soft);color:var(--ink)}
+.dialog-in h2{margin:0 0 9px;font-size:24px;font-weight:600;line-height:1.32}
+.dialog-in .eyebrow{margin-bottom:10px}
+.dialog-lead{margin:0;color:var(--ink-2);font-size:16px;line-height:1.6}
+.os-steps{margin:16px 0 20px;padding:0;list-style:none;counter-reset:os}
+.os-steps li{padding:12px 0 12px 33px;border-top:1px solid var(--line);position:relative;color:var(--ink-2);font-size:14px;line-height:1.6;counter-increment:os}
+.os-steps li::before{content:counter(os);position:absolute;top:12px;left:0;width:22px;height:22px;border-radius:7px;background:var(--forest-soft);color:var(--forest);font:600 12px/22px var(--mono);text-align:center}
+.os-steps li[hidden]{display:none}
+.os-steps b{color:var(--ink)}
+.dialog-in .btn{width:100%}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;gap:40px;padding:42px 0 50px}
+  .pass{justify-self:start;width:min(100%,540px);min-height:332px;transform:none}
+  .hero h1{font-size:48px}
+  .navlink{display:none}
+}
+@media (max-width:760px){
+  .wrap{width:min(100% - 32px,1120px)}
+  .nav{padding:16px 0}
+  .brand-logo{height:40px}
+  .brand-sub{padding-left:8px}
+  .hero{padding:31px 0 40px;gap:31px}
+  .hero h1{font-size:28px;line-height:1.3;margin-bottom:18px}
+  .lede{font-size:16px;line-height:1.6;margin-bottom:23px}
+  .trust{gap:8px 14px;margin-top:22px;font-size:14px}
+  .sec-head h2{font-size:22px;line-height:1.35}
+  .channel h3{font-size:18px}
+  .install h2{font-size:22px;line-height:1.35}
+  .dialog-in h2{font-size:22px;line-height:1.35}
+  .hero-cta .btn{flex:1 1 auto}
+  .pass{grid-template-columns:minmax(0,1fr) 68px;min-height:294px}
+  .pass-head{padding:17px 18px 0}
+  .pass-main{padding:21px 17px 22px}
+  .pass-big{margin:17px 0 15px;font-size:26px;line-height:1.3}
+  .pass-note{margin-top:19px}
+  .pass-stub b{font-size:14px}
+  .sec-head{align-items:flex-start;gap:16px;margin-bottom:16px}
+  .auto-settings{width:100%;justify-content:space-between}
+  .route{grid-template-columns:30px minmax(0,1fr) auto;gap:8px 11px;padding:14px 13px 13px;min-height:0}
+  .route-rank{grid-row:1 / span 2;align-self:start;padding-top:4px}
+  .route-info{grid-column:2;grid-row:1}
+  .route-latency{grid-column:2;grid-row:2;justify-content:flex-start;gap:7px}
+  .route-latency .ms{font-size:18px}
+  .route-go{grid-column:3;grid-row:1 / span 2;width:68px;min-height:42px;padding:0;font-size:14px}
+  .route-go::after{font-size:16px}
+  .rescue-grid{grid-template-columns:1fr}
+  .channel{grid-template-columns:42px minmax(0,1fr);gap:9px 13px;padding:18px}
+  .channel-icon{width:42px;height:42px}
+  .channel-actions{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px 15px}
+  .install{grid-template-columns:1fr;gap:19px;padding:23px 21px;margin-bottom:22px}
+  .install .btn{width:100%}
+  .autobar{align-items:flex-start;gap:8px;padding:13px 13px 15px}
+  .autobar p{font-size:14px}
+  .autobar .cancel{font-size:14px}
+  .sitefoot{padding-bottom:24px}
+}
+@media (max-width:720px){
+  .hint-desktop{display:none}
+  .hint-mobile{display:inline}
+  .tipbar{font-size:14px}
+  .tipbar-in{gap:6px 8px;padding:9px 0}
+}
+@media (max-width:420px){
+  .navlink{display:none}
+  .brand-sub{display:none}
+  .sitehead .btn.ghost{padding:0 13px;font-size:14px}
+  .hero h1{font-size:28px}
+  .route-host{font-size:14px}
+  .channel-actions{gap:4px 12px}
+  .tipbar .pin{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#routes">跳到回家线路</a>
+
+<div class="tipbar" id="topbar">
+  <div class="wrap tipbar-in">
+    <svg class="pin" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+    <span class="hint-desktop">请先 <b>按 <kbd id="mod-key">Ctrl</kbd> + <kbd>D</kbd> 收藏本页</b><span class="muted">，迷路时从这里回家</span></span>
+    <span class="hint-mobile">请先 <b>把本页添加到手机主屏幕</b><span class="muted">，迷路时一点就回来</span></span>
+    <button class="tip-copy" id="copy-top" type="button">复制本页地址</button>
+  </div>
+</div>
+
+<header class="sitehead">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="野果视频 防迷路发布页">
+      <img class="brand-logo" src="./assets/yeguo-logo-71yg.webp" alt="野果视频" width="260" height="90" fetchpriority="high">
+      <span class="brand-sub">防迷路发布页</span>
+    </a>
+    <nav class="nav-right" aria-label="页面导航">
+      <a class="navlink" href="#rescue">备用通道</a>
+      <button class="btn ghost" id="install-top" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+        放手机桌面
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">永久发布页</p>
+      <h1 id="hero-title">别走丢<br><span class="h1-line"><em>回家的路</em>，</span><br>留在这里</h1>
+      <p class="lede">这是野果视频的永久发布页。请收藏本页；如果主站换了地址，我们会第一时间在这里更新。换域名，不改这一页。</p>
+      <div class="hero-cta">
+        <button class="btn primary" id="copy-hero" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>
+          复制本页链接
+        </button>
+        <a class="btn ghost" href="#routes">看看哪条线最快 <span class="arrow" aria-hidden="true">↓</span></a>
+      </div>
+      <ul class="trust" aria-label="页面特性">
+        <li>实时测速</li>
+        <li>三条回家线路</li>
+        <li>Telegram + 邮箱兜底</li>
+      </ul>
+    </div>
+
+    <aside class="pass" aria-label="回家通行证：换域名不改发布页">
+      <div class="pass-head"><span>回家通行证</span><span>永久有效</span></div>
+      <div class="pass-main">
+        <div class="pass-brand"><img class="mini-mark" src="./assets/yeguo-icon.webp" alt="" width="27" height="27"><span>野果视频</span></div>
+        <p class="pass-big">收藏本页<br>就<em>永远</em>找得到</p>
+        <div class="pass-route" aria-hidden="true"><span class="node"></span><span>主站</span><span class="line"></span><span>回家</span><span class="node"></span></div>
+        <p class="pass-note">换域名 · 换线路 · 不改发布页<br>把这一页留在浏览器里</p>
+      </div>
+      <div class="pass-stub" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+        <b>留好<br>退路</b>
+        <small>收藏</small>
+      </div>
+    </aside>
+  </section>
+
+  <section class="routes wrap" id="routes" aria-labelledby="routes-title">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">实时测速</p>
+        <h2 id="routes-title">哪条路最快，<br>现在就测给你看</h2>
+      </div>
+      <div class="auto-settings">
+        <label class="switch">
+          <input type="checkbox" id="auto-toggle">
+          <span class="track" aria-hidden="true"></span>
+          <span>测速后自动进入最快线路</span>
+        </label>
+        <button class="btn small ghost" id="retest" type="button">重新测速</button>
+      </div>
+    </div>
+    <div class="route-list" id="route-list" aria-live="polite"></div>
+    <div class="autobar" id="autobar" hidden>
+      <p><span class="pulse" aria-hidden="true"></span><span>最快线路：<b id="auto-name"></b>。<b id="auto-count">3</b> 秒后自动进入</span></p>
+      <button class="cancel" id="cancel-auto" type="button">取消自动跳转</button>
+      <div class="bar" aria-hidden="true"><i id="auto-bar"></i></div>
+    </div>
+    <p class="fine">测速通过浏览器加载各线路 favicon 探测，只代表你当前网络下的连通速度。你可以随时手动选择线路，或取消自动跳转。</p>
+  </section>
+
+  <section class="rescue wrap" id="rescue" aria-labelledby="rescue-title">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">备用通道</p>
+        <h2 id="rescue-title">把退路，也一起收好</h2>
+      </div>
+    </div>
+    <div class="rescue-grid">
+      <article class="channel">
+        <span class="channel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-9.5 18-2.6-7.4L3 11.7z"/><path d="M21 3 8.9 13.6"/></svg>
+        </span>
+        <div class="channel-copy">
+          <span class="channel-kicker">Telegram · 实时更新</span>
+          <h3>第一时间收到新地址</h3>
+          <p>发布页打不开时，频道还在。关注它，新域名不迷路。</p>
+        </div>
+        <div class="channel-actions">
+          <a class="channel-go" id="tg-link" href="#" target="_blank" rel="noopener noreferrer">打开频道 →</a>
+          <span class="inline-copy" id="tg-handle"></span>
+        </div>
+      </article>
+      <article class="channel channel-email">
+        <span class="channel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+        </span>
+        <div class="channel-copy">
+          <span class="channel-kicker">Email · 自动回复</span>
+          <h3>发一封邮件，拿回最新地址</h3>
+          <p>发送任意邮件，系统会自动回复当前可用入口。</p>
+        </div>
+        <div class="channel-actions">
+          <a class="channel-go" id="mail-link" href="#">写邮件 →</a>
+          <button class="inline-copy" id="copy-email" type="button">复制邮箱</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="install wrap" aria-labelledby="install-title">
+    <div>
+      <p class="eyebrow">放到手机桌面</p>
+      <h2 id="install-title">把发布页放到手机桌面</h2>
+      <p>像 App 一样一点就开，不用每次翻聊天记录。iPhone 和 Android 都支持。</p>
+      <div class="steps" aria-label="添加到主屏幕方式">
+        <span>iPhone：Safari 分享 → 添加到主屏幕</span>
+        <span>Android：菜单 → 添加到主屏幕</span>
+        <span>PC：地址栏安装图标或浏览器菜单</span>
+      </div>
+    </div>
+    <button class="btn" id="install-btn" type="button">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+      添加到主屏幕
+    </button>
+  </section>
+</main>
+
+<footer class="sitefoot">
+  <div class="wrap foot-in">
+    <span>野果视频 · 防迷路发布页</span>
+    <span>请认准本页地址 · 建议同时保存 Telegram 和邮箱</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="install-dialog" aria-labelledby="install-dialog-title">
+  <div class="dialog-in">
+    <button class="dialog-x" id="dialog-x" type="button" aria-label="关闭">×</button>
+    <p class="eyebrow">添加到主屏幕</p>
+    <h2 id="install-dialog-title">把发布页放到桌面</h2>
+    <p class="dialog-lead" id="install-lead">按你当前使用的浏览器，两步就能完成。</p>
+    <ol class="os-steps" id="os-steps">
+      <li data-os="ios"><b>iPhone / iPad：</b>用 Safari 打开本页，点底部「分享」→「添加到主屏幕」→「添加」。</li>
+      <li data-os="android"><b>Android：</b>点浏览器右上角菜单 →「添加到主屏幕」或「安装应用」→ 确认。</li>
+      <li data-os="desktop"><b>电脑浏览器：</b>点地址栏右侧的安装图标；或打开浏览器菜单，选择「安装 野果视频 / 创建快捷方式」。</li>
+    </ol>
+    <button class="btn primary" id="dialog-close" type="button">知道了</button>
+  </div>
+</dialog>
+
+<script>
+/* ============================================================================
+   只需改这一段。把示例线路、Telegram 和邮箱换成你自己的即可。
+   - routes：2~3 条线路，url 必须是 https:// 开头（也支持 http://）
+   - 主站不要把发布页和主站放在同一台服务器上；这个 HTML 放到
+     Cloudflare Pages / GitHub Pages / Vercel / Netlify 等静态托管。
+   - email 目前是可替换的示例地址，请填你的自动回复邮箱。
+   ============================================================================ */
+const CONFIG = {
+  routes: [
+    { name: '主站线路', url: 'https://yeguo7.net/' },
+    { name: '备用入口 A', url: 'https://71yg.com/' },
+    { name: '备用入口 B', url: 'https://71yg.net/' }
+  ],
+  telegram: { handle: '@jiayoaoligei', url: 'https://t.me/jiayoaoligei' },
+  email: 'hello@example.com',
+  autoRedirectSeconds: 3,
+  probeTimeoutMs: 3500
+};
+/* ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
+
+  function toast(msg) {
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function safeUrl(raw) {
+    try {
+      const u = new URL(raw, location.href);
+      return (u.protocol === 'https:' || u.protocol === 'http:') ? u : null;
+    } catch (_) { return null; }
+  }
+
+  function copyText(text) {
+    const fallback = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (_) { return false; }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(fallback);
+    }
+    return Promise.resolve(fallback());
+  }
+
+  /* ---------- 收藏 / 复制 ---------- */
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Mac OS X/.test(navigator.userAgent || '');
+  const modKey = $('#mod-key');
+  if (modKey && isMac) modKey.textContent = '⌘';
+
+  const copyPage = async () => {
+    const ok = await copyText(location.href.split('#')[0]);
+    toast(ok ? '本页地址已复制。请把它收藏好，或发送到自己的聊天里。' : '复制失败，请手动复制地址栏里的网址');
+  };
+  ['#copy-top', '#copy-hero'].forEach(sel => {
+    const btn = $(sel);
+    if (btn) btn.addEventListener('click', copyPage);
+  });
+
+  /* ---------- 备用通道 ---------- */
+  const tgUri = CONFIG.telegram && safeUrl(CONFIG.telegram.url);
+  const tgLink = $('#tg-link');
+  if (tgLink && tgUri) tgLink.href = tgUri.href;
+  if ($('#tg-handle')) $('#tg-handle').textContent = (CONFIG.telegram && CONFIG.telegram.handle) || '';
+  const mailLink = $('#mail-link');
+  const email = CONFIG.email || '';
+  if (mailLink) {
+    const subject = encodeURIComponent('获取最新发布页地址');
+    mailLink.href = 'mailto:' + email + '?subject=' + subject;
+  }
+  const copyEmail = $('#copy-email');
+  if (copyEmail) copyEmail.addEventListener('click', async () => {
+    const ok = await copyText(email);
+    toast(ok ? '邮箱地址已复制：' + email : '复制失败，请手动记下邮箱地址');
+  });
+
+  /* ---------- 线路测速 ---------- */
+  const routes = CONFIG.routes.map(r => {
+    const u = safeUrl(r.url);
+    return u ? { name: r.name || '线路', url: u.href, host: u.host + (u.pathname !== '/' ? u.pathname : '') } : null;
+  }).filter(Boolean);
+
+  const routeList = $('#route-list');
+  const autoToggle = $('#auto-toggle');
+  const autoBox = $('#autobar');
+  const retestBtn = $('#retest');
+  const cancelAutoBtn = $('#cancel-auto');
+  let states = routes.map(() => ({ phase: 'testing' }));
+  let bestIndex = -1;
+  let runToken = 0;
+  let testing = false;
+  let autoTimer = null;
+  let autoDeadline = 0;
+  let autoMs = 3000;
+  let autoRouteIndex = -1;
+
+  // 每次载入都默认关闭自动跳转，由用户手动开启。
+  autoToggle.checked = false;
+
+  function grade(ms) {
+    if (ms <= 350) return '极速';
+    if (ms <= 900) return '流畅';
+    return '可用';
+  }
+
+  function renderRoutes() {
+    const frag = document.createDocumentFragment();
+    routes.forEach((r, i) => {
+      const st = states[i] || { phase: 'testing' };
+      const row = document.createElement('article');
+      row.className = 'route';
+      row.dataset.index = String(i);
+      if (st.phase === 'ok') row.dataset.state = 'ok';
+      if (st.phase === 'fail') row.dataset.state = 'fail';
+      if (st.phase === 'fail') row.classList.add('is-down');
+      if (i === bestIndex && st.phase === 'ok') row.classList.add('best');
+
+      const rank = document.createElement('span');
+      rank.className = 'route-rank';
+      rank.textContent = String(i + 1).padStart(2, '0');
+
+      const info = document.createElement('div');
+      info.className = 'route-info';
+      const title = document.createElement('h3');
+      title.className = 'route-name';
+      title.appendChild(document.createTextNode(r.name));
+      if (i === bestIndex && st.phase === 'ok') {
+        const best = document.createElement('span');
+        best.className = 'badge';
+        best.textContent = '最快';
+        title.appendChild(best);
+      }
+      const host = document.createElement('p');
+      host.className = 'route-host';
+      host.textContent = r.host;
+      info.appendChild(title);
+      info.appendChild(host);
+
+      const lat = document.createElement('div');
+      lat.className = 'route-latency';
+      if (st.phase === 'testing') {
+        const state = document.createElement('span');
+        state.className = 'latency-state';
+        const spin = document.createElement('span');
+        spin.className = 'spinner';
+        spin.setAttribute('aria-hidden', 'true');
+        state.appendChild(spin);
+        state.appendChild(document.createTextNode('测速中…'));
+        lat.appendChild(state);
+      } else if (st.phase === 'ok') {
+        const dot = document.createElement('span');
+        dot.className = 'latency-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        const ms = document.createElement('b');
+        ms.className = 'ms';
+        ms.textContent = String(st.ms);
+        const note = document.createElement('span');
+        note.className = 'latency-note';
+        note.textContent = 'ms · ' + grade(st.ms);
+        lat.appendChild(dot); lat.appendChild(ms); lat.appendChild(note);
+      } else {
+        const dot = document.createElement('span');
+        dot.className = 'latency-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        const note = document.createElement('span');
+        note.className = 'latency-note';
+        note.textContent = '暂不可用';
+        lat.appendChild(dot); lat.appendChild(note);
+      }
+
+      const go = document.createElement('a');
+      go.className = 'route-go';
+      go.href = r.url;
+      go.textContent = st.phase === 'fail' ? '尝试' : '进入';
+      go.setAttribute('aria-label', '进入' + r.name);
+      go.addEventListener('click', () => stopAuto(false));
+
+      row.appendChild(rank); row.appendChild(info); row.appendChild(lat); row.appendChild(go);
+      frag.appendChild(row);
+    });
+    routeList.replaceChildren(frag);
+  }
+
+  function probe(url) {
+    const target = new URL('/favicon.ico', url).href + '?probe=' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    const limit = Math.max(1000, Number(CONFIG.probeTimeoutMs) || 3500);
+    return new Promise(resolve => {
+      let done = false;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true; ctrl.abort(); resolve({ ok: false, ms: 0 });
+      }, limit);
+      const started = performance.now();
+      fetch(target, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', redirect: 'follow', signal: ctrl.signal })
+        .then(() => {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          resolve({ ok: true, ms: Math.max(1, Math.round(performance.now() - started)) });
+        })
+        .catch(() => {
+          if (done) return;
+          done = true; clearTimeout(timer); resolve({ ok: false, ms: 0 });
+        });
+    });
+  }
+
+  function stopAuto(hide) {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    autoRouteIndex = -1;
+    if (hide !== false) autoBox.hidden = true;
+  }
+
+  function startAuto(idx) {
+    if (!(idx >= 0) || !routes[idx]) return;
+    stopAuto(false);
+    autoRouteIndex = idx;
+    autoMs = Math.max(1, Number(CONFIG.autoRedirectSeconds) || 3) * 1000;
+    autoDeadline = Date.now() + autoMs;
+    $('#auto-name').textContent = routes[idx].name;
+    $('#auto-count').textContent = String(Math.ceil(autoMs / 1000));
+    $('#auto-bar').style.width = '100%';
+    autoBox.hidden = false;
+    const tick = () => {
+      const left = autoDeadline - Date.now();
+      if (left <= 0) {
+        const url = routes[idx].url;
+        stopAuto(true);
+        location.assign(url);
+        return;
+      }
+      $('#auto-count').textContent = String(Math.ceil(left / 1000));
+      $('#auto-bar').style.width = (left / autoMs * 100).toFixed(1) + '%';
+    };
+    tick();
+    autoTimer = setInterval(tick, 80);
+  }
+
+  async function runTests() {
+    const token = ++runToken;
+    testing = true;
+    stopAuto(true);
+    bestIndex = -1;
+    retestBtn.disabled = true;
+    states = routes.map(() => ({ phase: 'testing' }));
+    renderRoutes();
+    if (!routes.length) {
+      testing = false; retestBtn.disabled = false;
+      routeList.innerHTML = '<p class="fine">还没有配置线路，请编辑 HTML 里的 CONFIG.routes。</p>';
+      return;
+    }
+    await Promise.all(routes.map(async (r, i) => {
+      const res = await probe(r.url);
+      if (token !== runToken) return;
+      states[i] = res.ok ? { phase: 'ok', ms: res.ms } : { phase: 'fail' };
+      renderRoutes();
+    }));
+    if (token !== runToken) return;
+    testing = false;
+    retestBtn.disabled = false;
+    const ok = states.map((s, i) => s.phase === 'ok' ? i : -1).filter(i => i >= 0);
+    if (ok.length) bestIndex = ok.reduce((a, b) => states[b].ms < states[a].ms ? b : a, ok[0]);
+    renderRoutes();
+    if (bestIndex >= 0) {
+      toast('测速完成：' + routes[bestIndex].name + ' 最快' + (autoToggle.checked ? '，3 秒后自动进入' : ''));
+      if (autoToggle.checked) startAuto(bestIndex);
+    } else {
+      toast('当前网络下没有测到可用线路，请试试 Telegram 或邮箱');
+    }
+  }
+
+  retestBtn.addEventListener('click', runTests);
+  autoToggle.addEventListener('change', () => {
+    if (!autoToggle.checked) {
+      stopAuto(true);
+    } else if (!testing && bestIndex >= 0 && autoRouteIndex < 0) {
+      startAuto(bestIndex);
+    }
+  });
+  cancelAutoBtn.addEventListener('click', () => {
+    autoToggle.checked = false;
+    stopAuto(true);
+    toast('已取消自动跳转。你可以手动选择一条线路。');
+  });
+  renderRoutes();
+  runTests();
+
+  /* ---------- 真实品牌图标生成 PWA 图标 / manifest ---------- */
+  function makeIcon(image, size, opaque) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = true;
+    x.imageSmoothingQuality = 'high';
+    if (opaque) { x.fillStyle = '#f2eee2'; x.fillRect(0, 0, size, size); }
+    x.drawImage(image, 0, 0, size, size);
+    return c.toDataURL('image/png');
+  }
+
+  function setupInstall() {
+    const image = new Image();
+    image.onload = function () {
+      try {
+        const icon192 = makeIcon(image, 192, false);
+        const fav = document.createElement('link');
+        fav.rel = 'icon'; fav.type = 'image/png'; fav.href = icon192;
+        document.head.appendChild(fav);
+        const apple = document.createElement('link');
+        apple.rel = 'apple-touch-icon'; apple.href = makeIcon(image, 180, true);
+        document.head.appendChild(apple);
+        const manifest = {
+          name: '野果视频 · 防迷路发布页',
+          short_name: '防迷路',
+          description: '收藏本页，实时测速，永远找到野果视频最新地址。',
+          lang: 'zh-CN',
+          start_url: location.href.split('#')[0],
+          scope: new URL('.', location.href).href,
+          display: 'standalone',
+          background_color: '#f2eee2',
+          theme_color: '#0e4f3d',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: makeIcon(image, 512, false), sizes: '512x512', type: 'image/png', purpose: 'any' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    };
+    image.src = './assets/yeguo-icon.webp';
+  }
+  setupInstall();
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    const btn = $('#install-btn');
+    if (btn) btn.lastChild.textContent = '安装到主屏幕';
+  });
+  window.addEventListener('appinstalled', () => toast('已添加到主屏幕'));
+
+  function osKind() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'desktop';
+  }
+  function openInstallDialog() {
+    const dialog = $('#install-dialog');
+    const kind = osKind();
+    $$('#os-steps li').forEach(li => { li.hidden = li.dataset.os !== kind; });
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
+  }
+  async function onInstallClick() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        const choice = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (choice && choice.outcome === 'accepted') toast('已添加到主屏幕');
+      } catch (_) {}
+      return;
+    }
+    openInstallDialog();
+  }
+  ['#install-top', '#install-btn'].forEach(sel => {
+    const btn = $(sel);
+    if (btn) btn.addEventListener('click', onInstallClick);
+  });
+  const dialog = $('#install-dialog');
+  ['#dialog-x', '#dialog-close'].forEach(sel => {
+    const btn = $(sel);
+    if (btn) btn.addEventListener('click', () => dialog.close ? dialog.close() : dialog.removeAttribute('open'));
+  });
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+})();
+</script>
+</body>
+</html>
